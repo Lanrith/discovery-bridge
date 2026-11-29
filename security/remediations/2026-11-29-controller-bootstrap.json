@@ -1,0 +1,17 @@
+{
+  "activation": "After protected merge and successful component release, enable LANRITH_WORKFLOW_UPDATES_ENABLED and dispatch prepare-workflow-updates.yml; verify it completes successfully.",
+  "approval": "Independent current-head human approval after successful builds. This record grants no approval.",
+  "changes": [
+    "Update all seven shared maintenance workflows and the release collector together with authenticated maintenance-source evidence.",
+    "Adopt the qualified repository-specific staging fix, watchdog timing fix and additional cleanup triggers."
+  ],
+  "follow_up": "The November29 archive recovery and API retry repair is a separate platform PR. Adopt that through the complete updater after its qualified immutable release; v0.1.41 does not contain it.",
+  "kind": "qualified-controller-bootstrap",
+  "reason": "Complete workflow updates were paused because the old v0.1.32 publisher attempted to stage files absent from component repositories.",
+  "repair": "https://github.com/Lanrith/lanrith/pull/110",
+  "requires_human": true,
+  "schema": 1,
+  "selected_version": "v0.1.41",
+  "source_commit": "0fd0c2ad8c518aa310a36a2b0242415a966e1a00",
+  "validation": "The selected immutable release, publication audit, source authorization and fresh retained assessment were authenticated. Local maintenance contract tests and workflow checks must pass, followed by full hosted CI on this head."
+}
