@@ -6,5 +6,15 @@
   "reason": "Dependabot controller PR #37 updates reusable workflow pins without maintenance-source.json and the collector pin, so provenance qualification correctly fails.",
   "change": "Route shared controller updates exclusively through the complete authenticated updater; retain third-party Action discovery.",
   "validation": "Existing provenance and CI checks must pass on the final PR head before human review is requested.",
-  "approval": "Independent human approval is required for this control configuration change. This record grants no approval."
+  "approval": "Independent human approval is required for this control configuration change. This record grants no approval.",
+  "submission_recovery": {
+    "initial_content_head": "648c2c2406907ffbe1434da488b2f1be2d1da407",
+    "empty_republication_head": "4aec2d72f8851ff502933beebcb853651ef7118f",
+    "qualified_run": 47080438596,
+    "observed_block": "GitHub still identifies mikenorgate as the last reviewable pusher after an empty App-authenticated commit; repeated owner approval does not satisfy independent last-push protection.",
+    "correction": "Submit this traceability amendment using the repository-scoped updater App installation token over HTTPS, then require successful current-head CI and a fresh independent human review.",
+    "updater_app_id": 5355607,
+    "updater_login": "lanrith-dependency-updater[bot]",
+    "approval_authority": "Only GitHub-counted independent approval authorizes protected merging; this record and earlier approvals do not approve the amended head."
+  }
 }
