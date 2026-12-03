@@ -16,6 +16,6 @@ updates:
       interval: weekly
       time: '04:17'
       timezone: UTC
-    groups:
-      lanrith-controller:
-        patterns: ["Lanrith/lanrith*"]
+    # The complete updater pairs controller pins with authenticated provenance.
+    ignore:
+      - dependency-name: "Lanrith/lanrith*"

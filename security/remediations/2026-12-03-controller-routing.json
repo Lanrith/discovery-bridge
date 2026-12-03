@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "kind": "automation-remediation",
+  "repository": "Lanrith/discovery-bridge",
+  "date": "2026-12-03",
+  "reason": "Dependabot controller PR #37 updates reusable workflow pins without maintenance-source.json and the collector pin, so provenance qualification correctly fails.",
+  "change": "Route shared controller updates exclusively through the complete authenticated updater; retain third-party Action discovery.",
+  "validation": "Existing provenance and CI checks must pass on the final PR head before human review is requested.",
+  "approval": "Independent human approval is required for this control configuration change. This record grants no approval."
+}
