@@ -93,7 +93,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Lanrith/lanrith
-          ref: 0fd0c2ad8c518aa310a36a2b0242415a966e1a00
+          ref: e38d68c1f556daaa72eaedc3036cc93ec69f3d32
           path: maintenance-tools
           persist-credentials: false
       - name: Bind the exact approved change to the release
@@ -170,7 +170,7 @@ jobs:
       issues: write
       id-token: write
       attestations: write
-    uses: Lanrith/lanrith/.github/workflows/publish-release.yml@0fd0c2ad8c518aa310a36a2b0242415a966e1a00
+    uses: Lanrith/lanrith/.github/workflows/publish-release.yml@e38d68c1f556daaa72eaedc3036cc93ec69f3d32
     secrets: inherit
     with:
       artifact-id: ${{ needs.attest.outputs.artifact-id }}

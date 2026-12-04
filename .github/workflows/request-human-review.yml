@@ -21,6 +21,6 @@ jobs:
       actions: read
       pull-requests: write
       issues: write
-    uses: Lanrith/lanrith/.github/workflows/request-human-review.yml@0fd0c2ad8c518aa310a36a2b0242415a966e1a00
+    uses: Lanrith/lanrith/.github/workflows/request-human-review.yml@e38d68c1f556daaa72eaedc3036cc93ec69f3d32
     with:
       pr: ${{ fromJSON(inputs.pr || '0') }}

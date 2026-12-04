@@ -14,5 +14,5 @@ jobs:
       pull-requests: read
       checks: read
       issues: write
-    uses: Lanrith/lanrith/.github/workflows/maintenance-reconcile.yml@0fd0c2ad8c518aa310a36a2b0242415a966e1a00
+    uses: Lanrith/lanrith/.github/workflows/maintenance-reconcile.yml@e38d68c1f556daaa72eaedc3036cc93ec69f3d32
     secrets: inherit
