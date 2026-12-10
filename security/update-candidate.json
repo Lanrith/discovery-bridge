@@ -1,29 +1,107 @@
 {
-  "base_sha": "63bc01abb29c33806761d20e20c49b563af2e87c",
-  "candidate_id": "57749797b4a0fad537d9755fd4111762dfe282da84f10b1399009c91f03e3bf0",
+  "base_sha": "6fe3d845edb46b87d37615825407de6e6520fb4d",
+  "candidate_id": "96ebaa3f0ec8d84d05c447529d319ea4ac208a4d2018729a39ed99160b1c9140",
   "changes": {
     ".go-version": {
-      "after_sha256": "8aaa0ceebbb8c07a5ee02836f7c2a290165924c9ada2b5c7b9b92f361a28a553",
-      "before_sha256": "55a45ba2851dc159876cb8854f80bf67b9eae781e67ce179708ea2e4f990fcd8"
+      "after_sha256": "eb1d369c6cecb6ae3217b13669346d9dd0d76293741e613bd6cac689733fe4c0",
+      "before_sha256": "8aaa0ceebbb8c07a5ee02836f7c2a290165924c9ada2b5c7b9b92f361a28a553"
+    },
+    "go.mod": {
+      "after_sha256": "23dc9d2ef1a6850e26e712340e69d67804182b33e73b1d5847128e989f15c6d5",
+      "before_sha256": "53423dc1c7def76d8cc420080d3a88be3df54b8201698689614c69fd2d553b4e"
+    },
+    "go.sum": {
+      "after_sha256": "8f0be451099f43f60f83ad5e4f3eeebc7535737b07dfe62ffb0fc241e7198d8f",
+      "before_sha256": "1fc4419893476b1b20109ac52a99d02194c2fac78bc7a900fa2ebcdda51a58bd"
     }
   },
-  "created_at": "2026-11-11T18:29:19.078046+00:00",
+  "created_at": "2026-12-10T23:12:45.797707+00:00",
   "kind": "security-update-candidate",
-  "policy_sha256": "8bfddf8b528d64a9f4e4372182503654e177b464757a55fe7e189efe97f67b4c",
-  "producer_sha": "90b88b65950375f75d331d67dd21da4f2a108018",
+  "policy_sha256": "cf457ac6933f13a7b4876d1bd5d6d0a1662827a9e42a9e5b9b61a7a1528597ba",
+  "producer_sha": "0fd0c2ad8c518aa310a36a2b0242415a966e1a00",
   "reasons": [
     {
       "ecosystem": "Go",
-      "evidence_sha256": "888002b23294e4e4d3bac1d1386830740c344004fdc5459bd767f8a29d992c27",
-      "fixed": "1.27.4",
-      "id": "GO-2026-6859",
-      "installed": "1.27.3",
+      "evidence_sha256": "770866cf5b89addcd8f11259fe3c51b474c1be21bf6e3e28087c776ccaf5637b",
+      "fixed": "v0.64.0",
+      "id": "GO-2026-7051",
+      "installed": "v0.63.0",
+      "package": "golang.org/x/net",
+      "source": "https://api.osv.dev/v1/vulns/GO-2026-7051",
+      "type": "security-fix"
+    },
+    {
+      "ecosystem": "Go",
+      "evidence_sha256": "fbdc01782bdcfa8ef85330e8713cfd4b0cf3a7a33d9c82b15f151790b65fcd46",
+      "fixed": "v0.64.0",
+      "id": "GO-2026-7052",
+      "installed": "v0.63.0",
+      "package": "golang.org/x/net",
+      "source": "https://api.osv.dev/v1/vulns/GO-2026-7052",
+      "type": "security-fix"
+    },
+    {
+      "ecosystem": "Go",
+      "evidence_sha256": "6fee09a2fe910ba0d8ecaa588b37f1f15b8f42c9ee034b9e84f42c4d1d6c6c52",
+      "fixed": "1.27.5",
+      "id": "GO-2026-7037",
+      "installed": "1.27.4",
       "package": "stdlib",
-      "source": "https://api.osv.dev/v1/vulns/GO-2026-6859",
+      "source": "https://api.osv.dev/v1/vulns/GO-2026-7037",
+      "type": "security-fix"
+    },
+    {
+      "ecosystem": "Go",
+      "evidence_sha256": "48d9f17a9b96b08a816f5f69cd168e452134a8e2fb08f343e025dec28b97fb5b",
+      "fixed": "1.27.5",
+      "id": "GO-2026-7038",
+      "installed": "1.27.4",
+      "package": "stdlib",
+      "source": "https://api.osv.dev/v1/vulns/GO-2026-7038",
+      "type": "security-fix"
+    },
+    {
+      "ecosystem": "Go",
+      "evidence_sha256": "53e70101b5b53cd31dabc2906f16abe4305e4291123f96891c50ab6d70598d8e",
+      "fixed": "1.27.5",
+      "id": "GO-2026-7039",
+      "installed": "1.27.4",
+      "package": "stdlib",
+      "source": "https://api.osv.dev/v1/vulns/GO-2026-7039",
+      "type": "security-fix"
+    },
+    {
+      "ecosystem": "Go",
+      "evidence_sha256": "e96e7146f9a52fe46d7788dc537281d35d0d7dad94dd0aba5f4cd8c6e69a9cdd",
+      "fixed": "1.27.5",
+      "id": "GO-2026-7049",
+      "installed": "1.27.4",
+      "package": "stdlib",
+      "source": "https://api.osv.dev/v1/vulns/GO-2026-7049",
+      "type": "security-fix"
+    },
+    {
+      "ecosystem": "Go",
+      "evidence_sha256": "770866cf5b89addcd8f11259fe3c51b474c1be21bf6e3e28087c776ccaf5637b",
+      "fixed": "1.27.5",
+      "id": "GO-2026-7051",
+      "installed": "1.27.4",
+      "package": "stdlib",
+      "source": "https://api.osv.dev/v1/vulns/GO-2026-7051",
+      "type": "security-fix"
+    },
+    {
+      "ecosystem": "Go",
+      "evidence_sha256": "fbdc01782bdcfa8ef85330e8713cfd4b0cf3a7a33d9c82b15f151790b65fcd46",
+      "fixed": "1.27.5",
+      "id": "GO-2026-7052",
+      "installed": "1.27.4",
+      "package": "stdlib",
+      "source": "https://api.osv.dev/v1/vulns/GO-2026-7052",
       "type": "security-fix"
     }
   ],
-  "remediation_id": "security-3b1169896024179c0aee",
+  "remediation_id": "security-c0ef2f5cae20f6ff0fcf",
   "repository": "Lanrith/discovery-bridge",
   "requires_human": false,
   "schema": 1
