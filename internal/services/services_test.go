@@ -73,30 +73,37 @@ func TestOnlyExternalVIPAndServicePortReachRecords(t *testing.T) {
 	if value.ServicePort != 80 || !reflect.DeepEqual(value.Addresses, []string{"2001:db8:ff00::22"}) {
 		t.Fatal(value)
 	}
-	now := catalog.Now()
-	records, err := Records([]Intent{value}, now.Wall.Add(Lease), "kubernetes", scope(t, "kubernetes"))
+	until := time.Date(2026, time.December, 9, 3, 0, 0, 123000456, time.UTC)
+	records, err := Records([]Intent{value}, until, "kubernetes", scope(t, "kubernetes"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	data, err := json.Marshal(records)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, private := range []string{"2001:db8:f004::123", "2001:db8:e000::10", "3000"} {
-		if strings.Contains(string(data), private) {
-			t.Fatal("backend detail escaped into discovery", private)
-		}
-	}
+	// A timestamp (or record hash) can contain the backend port's digits.
+	// Assert the advertised DNS fields, not substrings of the JSON envelope.
+	addresses, ports := []string{}, []uint16{}
 	for _, record := range records {
-		if record.Type == "SRV" {
-			rr, err := record.RR(15)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if rr.(*dns.SRV).Port != 80 {
-				t.Fatal("target port published")
+		rr, err := record.RR(15)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		switch rr := rr.(type) {
+		case *dns.A:
+			addresses = append(addresses, rr.A.String())
+		case *dns.AAAA:
+			addresses = append(addresses, rr.AAAA.String())
+		case *dns.SRV:
+			ports = append(ports, rr.Port)
+		}
+		for _, private := range []string{"2001:db8:f004::123", "2001:db8:e000::10"} {
+			if strings.Contains(rr.String(), private) {
+				t.Fatal("backend address escaped into discovery", private)
 			}
 		}
+	}
+
+	if !slices.Equal(addresses, []string{"2001:db8:ff00::22"}) || !slices.Equal(ports, []uint16{80}) {
+		t.Fatalf("advertised addresses %v and ports %v; want external VIP and service port", addresses, ports)
 	}
 }
 
