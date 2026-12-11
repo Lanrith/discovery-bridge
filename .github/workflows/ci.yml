@@ -70,7 +70,15 @@ jobs:
           go test -race -tags integration -count=1 ./internal/native ./internal/discoverydns
           make artifacts VERSION="$RELEASE_VERSION" ARCH=${{ matrix.arch }}
           dist/native/${{ matrix.arch }}/discovery-bridge version
-          go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 -mode=binary dist/native/${{ matrix.arch }}/discovery-bridge
+          python3 packaging/check-go-security.py --mode binary --output "$RUNNER_TEMP/go-security-binary.json" dist/native/${{ matrix.arch }}/discovery-bridge
+      - name: Retain Go admission evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: go-security-${{ matrix.arch }}
+          path: ${{ runner.temp }}/go-security-*
+          if-no-files-found: warn
+          retention-days: 1
       - name: Isolated namespace integration
         run: |
           sudo apt-get update -qq
@@ -187,7 +195,15 @@ jobs:
         with:
           version: v2.14.0
       - name: Check reachable Go vulnerabilities
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+        run: python3 packaging/check-go-security.py --output "$RUNNER_TEMP/go-security-source.json" ./...
+      - name: Retain Go admission evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: go-security-source
+          path: ${{ runner.temp }}/go-security-*
+          if-no-files-found: warn
+          retention-days: 1
 
   required:
     name: Required checks
