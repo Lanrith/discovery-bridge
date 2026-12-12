@@ -16,4 +16,4 @@ jobs:
       actions: write
       id-token: write
       attestations: write
-    uses: Lanrith/lanrith/.github/workflows/cleanup-artifacts.yml@0fd0c2ad8c518aa310a36a2b0242415a966e1a00
+    uses: Lanrith/lanrith/.github/workflows/cleanup-artifacts.yml@714035b68220e1919478190c872c31cc1b5d0bf2

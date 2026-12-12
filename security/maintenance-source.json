@@ -1,11 +1,11 @@
 {
-  "authorization_record_sha256": "d43a213026d48deb310197dde9c185bbb1b07a091be3be23c92d34719825d719",
-  "publication_audit": "https://github.com/Lanrith/lanrith/releases/tag/audit-publication-46214520774-1",
+  "authorization_record_sha256": "d636ec5c8ea63d71d11b2327b25ea445165f3134a7d0d3edab57e821659f36ef",
+  "publication_audit": "https://github.com/Lanrith/lanrith/releases/tag/audit-publication-48896640345-1",
   "release_authorization": "maintainer-merge",
   "repository": "Lanrith/lanrith",
-  "retained_assessment": "https://github.com/Lanrith/lanrith/releases/tag/assessment-20261129T075746Z-0e5c1a1a2edc",
+  "retained_assessment": "https://github.com/Lanrith/lanrith/releases/tag/assessment-20261212T060926Z-b160a9dbc485",
   "schema": 2,
-  "source_commit": "0fd0c2ad8c518aa310a36a2b0242415a966e1a00",
-  "verification_record_sha256": "3b71714e45a8afe932f86b0722cab471358cd1cdbd66da29f774351b3602f7b4",
-  "version": "v0.1.41"
+  "source_commit": "714035b68220e1919478190c872c31cc1b5d0bf2",
+  "verification_record_sha256": "280c659403d9563d86a8e3d47c9b5b9600bb3122ebc4213f15e75592bf23030d",
+  "version": "v0.1.55"
 }
