@@ -2,6 +2,7 @@ package catalog
 
 import (
 	"encoding/json"
+	"errors"
 	"testing"
 	"time"
 )
@@ -56,14 +57,14 @@ func TestFeedNonceWatermarksAndWithdrawal(t *testing.T) {
 	}
 	s.Epoch = "new-boot"
 	s.Revision = 1
-	if _, err := f.Accept(feedPayload(t, f, s, 1, 1, []any{}), now); err == nil {
-		t.Fatal("epoch changed without generation")
+	if _, err := f.Accept(feedPayload(t, f, s, 1, 1, []any{}), now); !errors.Is(err, ErrEpochChange) {
+		t.Fatalf("expected rejection of reused generation, got %v", err)
 	}
 	if _, err := f.Accept(feedPayload(t, f, s, 2, 1, []any{}), now); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := f.Accept(feedPayload(t, f, s, 1, 1, []any{}), now); err == nil {
-		t.Fatal("generation rollback accepted")
+	if _, err := f.Accept(feedPayload(t, f, s, 1, 1, []any{}), now); !errors.Is(err, ErrRollback) {
+		t.Fatalf("expected rejection of generation rollback, got %v", err)
 	}
 }
 

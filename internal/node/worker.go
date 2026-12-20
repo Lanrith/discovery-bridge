@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"log"
 	"math"
 	"os"
 	"time"
@@ -177,8 +178,14 @@ func RunWorker(ctx context.Context, fd, parent int) (err error) {
 	var refreshDone = make(chan struct{})
 	go func() {
 		defer close(refreshDone)
+		var health refreshHealth
 		for {
-			_, _ = client.Refresh(runCtx, feed)
+			_, err := client.Refresh(runCtx, feed)
+			if runCtx.Err() != nil {
+				return
+			}
+			health.observe(catalog.Now().Mono, err, log.Printf)
+
 			timer := time.NewTimer(5 * time.Second)
 			select {
 			case <-runCtx.Done():

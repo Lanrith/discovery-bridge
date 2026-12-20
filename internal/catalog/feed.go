@@ -20,6 +20,12 @@ import (
 // MaxFeedBytes bounds the catalog and ownership envelope.
 const MaxFeedBytes = 2_097_152
 
+// ErrRollback signals a lower catalog generation or policy revision.
+var ErrRollback = errors.New("generation or policy rollback")
+
+// ErrEpochChange signals that a new producer reused an existing generation.
+var ErrEpochChange = errors.New("catalog epoch changed without generation advance")
+
 type envelope struct {
 	Schema         int               `json:"schema"`
 	Generation     int64             `json:"generation"`
@@ -129,10 +135,13 @@ func (f *NodeFeed) Accept(data []byte, now Moment) (int64, error) {
 	old := f.watermark
 	if old != nil {
 		if value.Generation < old.generation || value.PolicyRevision < old.policy {
-			return 0, errors.New("generation or policy rollback")
+			return 0, ErrRollback
 		}
 		if value.Generation == old.generation {
-			if s.Epoch != old.epoch || s.Revision < old.revision || s.Issued.Before(old.snapshot.Issued) || (s.Revision == old.revision && signature != old.signature) || (s.Issued.Equal(old.snapshot.Issued) && !s.Until.Equal(old.snapshot.Until)) {
+			if s.Epoch != old.epoch {
+				return 0, ErrEpochChange
+			}
+			if s.Revision < old.revision || s.Issued.Before(old.snapshot.Issued) || (s.Revision == old.revision && signature != old.signature) || (s.Issued.Equal(old.snapshot.Issued) && !s.Until.Equal(old.snapshot.Until)) {
 				return 0, errors.New("catalog replay or mutation")
 			}
 		}

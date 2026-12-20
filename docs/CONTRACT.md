@@ -116,3 +116,24 @@ DNS name. Existing reservations and aliases remain stable. WAL, synchronous
 transactions and producer locks retain their current behavior. Fixtures check
 stored rows, reserved wire names and reopening after an independent SQLite writer.
 Live rollback must retain state and advance the gateway generation.
+
+### Recovery after a gateway reinstall
+
+Back up the collector state and its adjacent `.feed` database together
+while the collector is stopped. Preserve any SQLite sidecars and ownership.
+Restore only the latest trusted state for that gateway before starting it.
+Startup increments the stored generation and existing brokers can resume
+without dropping their replay checks.
+
+A worker reports `generation_rollback` for a lower generation or policy
+revision and `epoch_conflict` for a changed producer in the same generation.
+Repeated failures are summarized once per minute. A successful refresh after
+failure reports recovery. Logs omit endpoint names and catalog contents.
+
+If the state was lost, first verify the replacement producer, admitted
+endpoint, policy revision and expected catalog independently. Treat an
+unexplained rollback as an incident. Only after an administrator confirms a
+deliberate replacement should operators restart one broker to bootstrap its
+in-memory state. Verify discovery and expiry from an admitted client before
+rolling the remaining brokers one at a time. Never use a liveness restart to
+clear a replay rejection automatically.
