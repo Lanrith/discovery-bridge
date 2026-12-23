@@ -12,5 +12,5 @@ jobs:
       contents: read
       actions: read
       pull-requests: read
-    uses: Lanrith/lanrith/.github/workflows/prepare-workflow-updates.yml@0fd0c2ad8c518aa310a36a2b0242415a966e1a00
+    uses: Lanrith/lanrith/.github/workflows/prepare-workflow-updates.yml@1ff5d3742cd70055f03fb959d2b7417023bde767
     secrets: inherit
