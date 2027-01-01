@@ -12,6 +12,10 @@ networks and inside Kubernetes pods. It also advertises selected Kubernetes
 LoadBalancer Services on the LAN. Avahi handles LAN browsing, probing and
 publication; Discovery Bridge supplies address policy, expiry and pod delivery.
 
+The [discovery agent specification](docs/DISCOVERY_AGENT.md) defines the target
+design, sharing rules, acceptance criteria and regression tests. The instructions
+below describe the current implementation.
+
 Deploy one broker DaemonSet across Linux nodes and opt applications in through
 pod labels and admission rules. A shared worker answers through sockets in each
 admitted pod's network namespace, without a sidecar or a LAN interface. LAN queries
