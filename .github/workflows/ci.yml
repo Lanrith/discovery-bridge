@@ -14,6 +14,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Check maintenance provenance and release credential routing
+        run: python3 packaging/check-maintenance.py
       - run: cargo fetch --locked && make check
       - run: cargo install --locked cargo-audit --version 0.23.0 && make audit
   native:
@@ -81,3 +83,15 @@ jobs:
           name: candidate-image
           path: image
           if-no-files-found: error
+
+  required:
+    name: Required checks
+    if: always()
+    needs: [verify, native, image]
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Require verification, both native builds and the multi-architecture image
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: jq -e 'length > 0 and all(.result == "success")' <<< "$RESULTS"
