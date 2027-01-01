@@ -14,10 +14,11 @@ check:
 audit:
 	cargo audit --deny warnings
 
+LAB_UNSHARE ?= unshare
 lab:
 	cargo build --locked -p discovery-bridge
 	packaging/avahi/build.sh target/avahi.tar.gz lab
-	unshare --map-root-user --net --mount --propagation private bash tests/rust/network.sh
+	$(LAB_UNSHARE) --map-root-user --net --mount --propagation private bash tests/rust/network.sh
 
 artifacts: build
 	packaging/avahi/build.sh

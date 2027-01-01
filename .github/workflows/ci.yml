@@ -37,7 +37,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libdaemon-dev libdbus-1-dev libexpat1-dev libcap-dev libsystemd-dev libtool-bin iproute2 dnsutils dbus
-          make lab
+          # Ubuntu restricts unprivileged uid_map writes. Keep compilation
+          # unprivileged and leave the runner's namespace policy intact.
+          make lab LAB_UNSHARE='sudo -n unshare'
       - name: Build Debian 13 package and native OCI image
         run: |
           docker build -f packaging/rust/Containerfile.debian -t discovery-build .
