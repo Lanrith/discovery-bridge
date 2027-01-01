@@ -1,0 +1,14 @@
+{
+  "namespace": "discovery-lab",
+  "account": "lab-reader",
+  "labels": [["app", "controller"]],
+  "application": "controller",
+  "interface": "eth0",
+  "output": "/run/approval",
+  "peer": {
+    "scope": "companion",
+    "hostname": "router.example.test",
+    "address": "[2001:db8:2::1]:9443",
+    "tls": {"ca":"/tls/ca.crt","certificate":"/tls/tls.crt","key":"/tls/tls.key"}
+  }
+}

@@ -1,0 +1,42 @@
+name: Discovery lab probes
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Preprovisioned isolated lab
+        required: true
+        type: choice
+        options: [resolver, cold-forwarding, wifi, warm, endurance, cluster]
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+    runs-on: [self-hosted, discovery-lab, "${{ matrix.arch }}", "${{ inputs.job }}"]
+    timeout-minutes: 90
+    environment: discovery-lab
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run probes without deploying or publishing
+        env:
+          JOB: ${{ inputs.job }}
+          ARCH: ${{ matrix.arch }}
+          LAB_CLIENT: ${{ vars.DISCOVERY_LAB_CLIENT }}
+          LAB_DNS: ${{ vars.DISCOVERY_LAB_DNS }}
+          LAB_WIFI: ${{ vars.DISCOVERY_LAB_WIFI }}
+        run: |
+          set -euo pipefail
+          case "$ARCH/$(uname -m)" in amd64/x86_64|arm64/aarch64) ;; *) exit 1 ;; esac
+          cargo xtask verify
+          case "$JOB" in
+            resolver) SPLIT=1 make resolver-lab ;;
+            cold-forwarding) SPLIT=1 COLD_COREDNS=1 make resolver-lab ;;
+            cluster) python3 tests/rust/reference.py cluster ;;
+            *) python3 tests/rust/reference.py "$JOB" --local "$LAB_CLIENT" --dns "$LAB_DNS" --interface "$LAB_WIFI" ;;
+          esac

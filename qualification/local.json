@@ -1,0 +1,302 @@
+{
+  "recorded_utc": "2027-01-01",
+  "candidate": "0.2.0-dev",
+  "base": "54dac9fb0cd564ac3a7a63760012a5a694d868b3",
+  "revision": "53444bf5f8b4fb452843ca29d1307e062c43db66",
+  "dirty": false,
+  "release_authorized": false,
+  "totals": {
+    "pass": 0,
+    "fail": 1,
+    "unverified": 34
+  },
+  "compiler": {
+    "base": "7e0ce1151f3377d2eab5ab93b483b82350e8ec4c",
+    "revision": "e6d9a613eec7d031277396954ba086bd32ed1580",
+    "patch_sha256": "07375a21fd7d8c7552efa98e9b1d11541ae03fe60bc6d19d88eba028a1f490cb",
+    "scenarios": [
+      "disabled",
+      "lan",
+      "dns",
+      "renumber",
+      "reader",
+      "writer",
+      "reader-writer"
+    ],
+    "note": "CLI validation and rendering of synthetic declarations. The six enabled manifests passed Rust check and dry-run. Test paths and TLS files were temporary."
+  },
+  "tools": {
+    "rustc": "1.101.0 4fe83d837",
+    "cargo_audit": "0.23.0",
+    "cached_advisories": "013a20c60ebd033bb2a202ec0b133343eb0e54df",
+    "avahi": "0.8 discovery-probe-v2",
+    "unbound": "1.26.3",
+    "coredns": [
+      "1.12.4",
+      "1.14.3"
+    ]
+  },
+  "checks": {
+    "rust_tests_passed": 24,
+    "randomized_groups": 4,
+    "cases_per_group": 2048,
+    "seed": 42676,
+    "clippy": "pass",
+    "format": "pass",
+    "advisory_findings": 0,
+    "lockfile_dependencies": 255,
+    "legacy_go_race": "pass on the retained Go fallback, 22 packages with tests",
+    "lanrith": {
+      "ran": 1907,
+      "skipped": 52,
+      "failures": 0
+    },
+    "kustomize_objects": 12,
+    "workflow_lint": "actionlint passed for all active workflows",
+    "debian": "Extracted both architectures. Verified metadata, file contents and digests. Four service units verified offline, sysusers dry run passed. No installed boot test.",
+    "repeated_avahi_build": "Two AMD64 distribution builds in different source directories were byte-identical.",
+    "oci": "Both platform manifests, unprivileged user and binary contents verified. AMD64 version and help executed read-only without networking.",
+    "qualification": {
+      "standalone_blocked": 28,
+      "lanrith_blocked": 35
+    }
+  },
+  "amd64": {
+    "test": "SPLIT=1 BRIDGE_BINARY=dist/amd64/discovery-bridge make resolver-lab",
+    "topology": "Isolated IPv4 source, destination and workload veth networks with a private D-Bus. Split processes run as one namespace-mapped UID. Synthetic credentials and clients.",
+    "policy_revisions": [
+      1,
+      2
+    ],
+    "printer_ms": 2074,
+    "warm_tcp_ms": 9,
+    "silent_tcp_nodata_ms": 6009,
+    "after_avahi_restart_ms": 2007,
+    "outgoing_mdns": {
+      "queries": 99,
+      "probes": 27,
+      "responses": 17
+    },
+    "resources": "Peak counters not measured",
+    "warning": "The private D-Bus could not monitor a user service directory using inotify. The namespace Avahi uses a test-only user setting. This does not validate installed account isolation.",
+    "combined": {
+      "printer_ms": 2206,
+      "warm_tcp_ms": 2,
+      "silent_tcp_nodata_ms": 6001,
+      "after_avahi_restart_ms": 2045,
+      "outgoing_mdns": {
+        "queries": 46,
+        "probes": 18,
+        "responses": 12
+      }
+    },
+    "resolver": {
+      "initial_aaaa_unbound_ms": 10933,
+      "adapter_source_aaaa_to_a_ms": 6009,
+      "real_unbound_pending_tcp": 16,
+      "cluster_answer_ms": 1,
+      "controlled_pending_tcp": 16,
+      "overflow": "SERVFAIL",
+      "cancellation": "All sixteen upstream streams closed after downstream disconnect.",
+      "post_cancel_admitted_host_ms": 47,
+      "limitations": "An earlier test with default Unbound TCP limits received early SERVFAIL replies. The final lab sets incoming-num-tcp and outgoing-num-tcp to 64. The ordinary name uses a synthetic CoreDNS hosts entry."
+    }
+  },
+  "cold_forwarding": {
+    "criterion": "AC19",
+    "status": "fail",
+    "test": "SPLIT=1 COLD_COREDNS=1 BRIDGE_BINARY=dist/amd64/discovery-bridge make resolver-lab",
+    "expected": "Initial private AAAA completes through CoreDNS and DNS64 within 30 seconds",
+    "observed": "Both CoreDNS versions timed out reading the TCP reply and returned SERVFAIL to the first AAAA on a fresh name. No retry counted.",
+    "results": [
+      {
+        "coredns": "1.12.4",
+        "rcode": "SERVFAIL",
+        "ms": 6003
+      },
+      {
+        "coredns": "1.14.3",
+        "rcode": "SERVFAIL",
+        "ms": 6003
+      }
+    ]
+  },
+  "arm64": {
+    "build": "Debian 13 cross compilation",
+    "tests": [
+      "QEMU configuration check",
+      "QEMU Avahi version check",
+      "ELF architecture and package metadata",
+      "OCI manifest, layer, binary and user verification"
+    ],
+    "native_execution": false
+  },
+  "sha256": {
+    "Cargo.lock": "b23a44783c171aeeca7cac445fa9df0d4a4f8bfa4fe3d942e0777a32d0895602",
+    "packaging/avahi/probe-only.patch": "24dc7407d676e6a4a0bbbf48a577b5fe9dbfabda8eeaed4c36156a0b11c424b2",
+    "target/lab-avahi-daemon": "aaca0b7b7148c633bb4a3e0641e33d17d8e6b37ced10c621cc2e26a5992cd81f",
+    "target/debug/discovery-bridge": "e446804e6695755e907eebb5a6b19839c04b4ec0a3b30d02b72d57f7ad2fad26",
+    "tests/fixtures/identity-state.json": "a11cfbb09a5ce1c52ac042c7c4e0b5810d3be66b05565bf9aa50a990a4aef18f",
+    "qualification/matrix.json": "0e3b102fb725110cd96f38ea5f1e1b5f752bf8ce1b37983e6ce298944df05bc6",
+    "qualification/regressions.md": "66c43845bf80cfa2f7645b7e5105174fdc388315c539420da8efeb83489f0dd7",
+    "tests/rust/network.sh": "e1f7c71cf08759e64c7ad770b5e05dfed09f7419a2b3ea9bf51443cf542ee722",
+    "tests/rust/Corefile": "09bc3bdb9dbe4ee5eeb5f6fe1962bc178a54fd9d0ce85afbc61e304727ebaa49",
+    "tests/rust/unbound.conf": "1db75d9cd5dff68b6d608dced64c26e4345fe5c5be66776d71657393de164b54",
+    "dist/amd64/discovery-bridge_0.2.0-dev_amd64.deb": "0d43b9b0fd0a45356eab630676c6b36272a9f8523235f4c442f7245315867c87",
+    "dist/arm64/discovery-bridge_0.2.0-dev_arm64.deb": "230015f504c3cd0659e65d6518a0f13adb06ca4e6cf7d3ba6d4c8e879721b552",
+    "dist/amd64/discovery-bridge": "5b8bb165cd5727071391e9ab37427f17f20198107ca09d68c5b56d3f9a5c1ec8",
+    "dist/arm64/discovery-bridge": "34ff774ee1177493c7e607f6c3a410385696efa468390de425400f2031058ed5",
+    "dist/amd64/image.oci.tar": "98b59b99c3bf594c82f79c108ec4937ae6652523882de12173d965cbcc722713",
+    "dist/arm64/image.oci.tar": "b98400846e5e675f7fef41ad63629038e1669d160165166f52b8734072358867",
+    "dist/amd64/release.json": "b042824113052035052d79b659821eb04d211e13ba3b7fdaf32a21ba893e2e15",
+    "dist/arm64/release.json": "374ba26f313be6d959276d48b77927f2eb1c2776ddf68a7f6f018c8c5cfd25e7",
+    "dist/discovery-bridge.oci.tar": "8ecf32d609e2c334fade28069b7bc4a86e4ca63d6f4d9009622cc1a5dd10101c",
+    "tests/rust/packet.py": "afaa641cd1acf765de02908dc5e9ecf8865332aaa46c90182a857477c70648b8",
+    "tests/rust/compiler.py": "9d893edd860e61a1628b74f775b381b8c8237d1c86054d58419bfce91c30b4f1",
+    "tests/rust/workload.py": "d518f7dffe53d9b99a84840c7e0dd009c5c3e7128b6bc1d9a1f0f9a2fa44ed4a",
+    "packaging/avahi/build.sh": "606fc436874694e454ef63ab987fa6f1798bdcd8a80574024a33a9dd55f650ab",
+    "dist/avahi-daemon": "e3f1e7b179e21d0dbc1aa334945412639db6ec444ea4c5554187b7299876ce93"
+  },
+  "evidence": {
+    "AC01": {
+      "status": "unverified",
+      "scope": "Real printer fixture on two synthetic LANs. Full LAN-only watch and separate retrieval trials outstanding."
+    },
+    "AC02": {
+      "status": "unverified",
+      "scope": "Grant and audience unit tests. Complete negative packet matrix outstanding."
+    },
+    "AC03": {
+      "status": "unverified",
+      "scope": "Service-only eligibility and denial tests. Staged subtype, alias and withdrawal trials outstanding."
+    },
+    "AC04": {
+      "status": "unverified",
+      "scope": "Budgeted watches and registry byte checks. No full maximum-backoff arrival trial."
+    },
+    "AC05": {
+      "status": "unverified",
+      "scope": "Graph, expiry and incomplete service checks. Cross-transport ordering and all malformed variants outstanding."
+    },
+    "AC06": {
+      "status": "unverified",
+      "scope": "Arbitrary DNS labels and binary TXT fixture. Full presentation and wire boundary matrix outstanding."
+    },
+    "AC07": {
+      "status": "unverified",
+      "scope": "Prefix edge tests. No complete dual-stack sender, fragment or interface replacement trial."
+    },
+    "AC08": {
+      "status": "unverified",
+      "scope": "Host collision preserved the instance and rewrote SRV to a resolving alias. Imported saved reservations from the legacy fixture. Two-source restart trial outstanding."
+    },
+    "AC09": {
+      "status": "unverified",
+      "scope": "Known answer threshold and legacy unicast verified in part. Continued records, QU defence and unsuccessful sends need full trials."
+    },
+    "AC10": {
+      "status": "unverified",
+      "scope": "Delayed wire lifetime and all four refresh windows in deterministic tests. Suspend, clock discontinuity and real silent device trial outstanding."
+    },
+    "AC11": {
+      "status": "unverified",
+      "scope": "Single-source rescue at 900 ms and stale observation rejection. IPv6 goodbye and flush burst lab outstanding."
+    },
+    "AC12": {
+      "status": "unverified",
+      "scope": "Shared dependencies and RRset deadlines in unit tests. Browser feedback and full fan-out trials outstanding."
+    },
+    "AC13": {
+      "status": "unverified",
+      "scope": "Broker termination stopped workload answers. Collector stalls and expiring probe ownership still need independent observation."
+    },
+    "AC14": {
+      "status": "unverified",
+      "scope": "Stopping the backend caused SERVFAIL. Fresh observations resolved after restart. Queue overflow, interface recycling and renumbering outstanding."
+    },
+    "AC15": {
+      "status": "unverified",
+      "scope": "Invalid HUP preserved the current answer. Higher revision removed the destination. Full hot reload transaction matrix outstanding."
+    },
+    "AC16": {
+      "status": "unverified",
+      "scope": "Stale writer revision and replay after database restart rejected. State loss, independent identity restoration and diagnostic rate limits outstanding."
+    },
+    "AC17": {
+      "status": "unverified",
+      "scope": "4090 and 4100 copy cases and scheduler demand limits tested. Aggregate runtime envelope and churn boundaries outstanding."
+    },
+    "AC18": {
+      "status": "unverified",
+      "scope": "Qualified A, SRV, reverse and browse domain answers through the lab. Duplicate-name zones and all denied audience probes outstanding."
+    },
+    "AC19": {
+      "status": "fail",
+      "scope": "The initial AAAA through CoreDNS timed out on both tested versions. An independent first AAAA through Unbound, a warm CoreDNS AAAA and an initial adapter query on a separate hostname succeeded."
+    },
+    "AC20": {
+      "status": "unverified",
+      "scope": "Standalone responder and broker answered the same synthetic host. Real non-root Kubernetes clients outstanding."
+    },
+    "AC21": {
+      "status": "unverified",
+      "scope": "Broker SIGKILL stopped answers. Pod rule test checked opt-in, UID, node, label and host networking. Full lifecycle and isolation outstanding."
+    },
+    "AC22": {
+      "status": "unverified",
+      "scope": "Cluster fixture resolved during a cold DNS64 lookup and during 16 pending private TCP lookups. Controlled overflow and cancellation passed. IPv6 controller and live cluster outstanding."
+    },
+    "AC23": {
+      "status": "unverified",
+      "scope": "Service and EndpointSlice fixtures selected external port 80 with backend 3000. Real Service and application connection outstanding."
+    },
+    "AC24": {
+      "status": "unverified",
+      "scope": "Two-entry independent renewal, inconclusive read and revocation tests. No live pagination or reschedule trial."
+    },
+    "AC25": {
+      "status": "unverified",
+      "scope": "mTLS role and credential denial, accepted replacement, replay rejection and empty withdrawal. Full transport and expiry matrix outstanding."
+    },
+    "AC26": {
+      "status": "unverified",
+      "scope": "Translation profile validation and selection tested in process. No real NAT64, NAT46 or route interruption."
+    },
+    "AC27": {
+      "status": "unverified",
+      "scope": "No native two-architecture burst, 100-query qualification series or 60-minute churn runs."
+    },
+    "AC28": {
+      "status": "unverified",
+      "scope": "No physical Wi-Fi, live application firewall or translator return-path trial."
+    },
+    "AC29": {
+      "status": "unverified",
+      "scope": "Old compiler accepted legacy declarations and rejected sharing. The new compiler exercised seven CLI scenarios, nested exclusions, role separation and invalid grants. Signed router integration and full owner matrix outstanding."
+    },
+    "AC30": {
+      "status": "unverified",
+      "scope": "Extracted package units and service account declarations passed offline checks. No booted Debian router image with independent system users and service namespace."
+    },
+    "AC31": {
+      "status": "unverified",
+      "scope": "CoreDNS and Unbound ran locally. Pod, ExternalDNS, two DNS64 stages and outage checks outstanding."
+    },
+    "AC32": {
+      "status": "unverified",
+      "scope": "Independent peer and firewall compiler tests. Suspended Flux resources rendered. No live Cilium or rescheduling trial."
+    },
+    "AC33": {
+      "status": "unverified",
+      "scope": "No separate live Policy Agent grant and application connectivity experiment."
+    },
+    "AC34": {
+      "status": "unverified",
+      "scope": "UID-gated diagnostic query checked in a private namespace. Browser permissions and end-to-end monitoring outstanding."
+    },
+    "AC35": {
+      "status": "unverified",
+      "scope": "State fixture migration only. No signed upgrade, reverse migration, canary rollback or dual-publication exclusion trial."
+    }
+  }
+}

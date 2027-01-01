@@ -1,0 +1,27 @@
+[Unit]
+Description=Discovery Bridge DNS frontend
+After=discovery-bridge-collector.service
+Wants=discovery-bridge-collector.service
+Conflicts=discovery-bridge.service
+ConditionPathExists=/etc/discovery-bridge/dns.json
+
+[Service]
+User=discovery-bridge-dns
+SupplementaryGroups=discovery-bridge-native
+Type=exec
+ExecStart=/usr/bin/discovery-bridge --config /etc/discovery-bridge/dns.json dns
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+Restart=on-failure
+RestartSec=2s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+MemoryMax=192M
+TasksMax=64
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

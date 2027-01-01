@@ -1,0 +1,31 @@
+[package]
+name = "discovery-bridge"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+discovery-avahi.workspace = true
+clap.workspace = true
+discovery-core.workspace = true
+discovery-dns.workspace = true
+ipnet.workspace = true
+discovery-mdns.workspace = true
+nix.workspace = true
+kube.workspace = true
+k8s-openapi.workspace = true
+discovery-policy.workspace = true
+discovery-registration.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+discovery-state.workspace = true
+tokio.workspace = true
+discovery-translation.workspace = true
+discovery-transport.workspace = true
+discovery-workload.workspace = true

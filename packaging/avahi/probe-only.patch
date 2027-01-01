@@ -1,0 +1,106 @@
+--- a/avahi-common/defs.h
++++ b/avahi-common/defs.h
+@@ -252,6 +252,7 @@
+     AVAHI_PUBLISH_UPDATE = 64,          /**< Update existing records instead of adding new ones */
+ /** \cond fulldocs */
+     AVAHI_PUBLISH_USE_WIDE_AREA = 128,  /**< Register the record using wide area DNS (i.e. unicast DNS update) */
++    AVAHI_PUBLISH_PROBE_ONLY = 512,    /**< Discovery Bridge schedules every response and withdrawal. */
+     AVAHI_PUBLISH_USE_MULTICAST = 256   /**< Register the record using multicast DNS */
+ /** \endcond */
+ } AvahiPublishFlags;
+--- a/avahi-core/entry.c
++++ b/avahi-core/entry.c
+@@ -200,6 +200,7 @@
+     AVAHI_CHECK_VALIDITY_RETURN_NULL(s, AVAHI_PROTO_VALID(protocol), AVAHI_ERR_INVALID_PROTOCOL);
+     AVAHI_CHECK_VALIDITY_RETURN_NULL(s, AVAHI_FLAGS_VALID(
+                                          flags,
++                                         AVAHI_PUBLISH_PROBE_ONLY|
+                                          AVAHI_PUBLISH_NO_ANNOUNCE|
+                                          AVAHI_PUBLISH_NO_PROBE|
+                                          AVAHI_PUBLISH_UNIQUE|
+--- a/avahi-core/announce.c
++++ b/avahi-core/announce.c
+@@ -148,6 +148,11 @@
+         }
+
+     } else if (a->state == AVAHI_ANNOUNCING) {
++        if (a->entry->flags & AVAHI_PUBLISH_PROBE_ONLY) {
++            a->state = AVAHI_ESTABLISHED;
++            set_timeout(a, NULL);
++            return;
++        }
+
+         if (a->entry->flags & AVAHI_PUBLISH_UNIQUE)
+             /* Send the whole rrset at once */
+@@ -398,7 +403,7 @@
+     if (!avahi_interface_match(i, e->interface, e->protocol))
+         return;
+
+-    if (e->flags & AVAHI_PUBLISH_NO_ANNOUNCE)
++    if (e->flags & (AVAHI_PUBLISH_PROBE_ONLY | AVAHI_PUBLISH_NO_ANNOUNCE))
+         return;
+
+     if (!avahi_entry_is_registered(m->server, e, i))
+--- a/avahi-core/server.c
++++ b/avahi-core/server.c
+@@ -62,7 +62,7 @@
+
+         for (e = s->entries; e; e = e->entries_next)
+             if (!e->dead &&
+-                avahi_entry_is_registered(s, e, i) &&
++                !(e->flags & AVAHI_PUBLISH_PROBE_ONLY) && avahi_entry_is_registered(s, e, i) &&
+                 e->record->key->clazz == AVAHI_DNS_CLASS_IN &&
+                 avahi_domain_equal(name, e->record->key->name))
+                 callback(s, e->record, e->flags & AVAHI_PUBLISH_UNIQUE, userdata);
+@@ -75,7 +75,7 @@
+             return; /** OOM */
+
+         for (e = avahi_hashmap_lookup(s->entries_by_key, k); e; e = e->by_key_next)
+-            if (!e->dead && avahi_entry_is_registered(s, e, i))
++            if (!e->dead && !(e->flags & AVAHI_PUBLISH_PROBE_ONLY) && avahi_entry_is_registered(s, e, i))
+                 callback(s, e->record, e->flags & AVAHI_PUBLISH_UNIQUE, userdata);
+
+         avahi_key_unref(k);
+@@ -123,7 +123,7 @@
+         /* Handle ANY query */
+
+         for (e = s->entries; e; e = e->entries_next)
+-            if (!e->dead && avahi_key_pattern_match(k, e->record->key) && avahi_entry_is_registered(s, e, i))
++            if (!e->dead && avahi_key_pattern_match(k, e->record->key) && !(e->flags & AVAHI_PUBLISH_PROBE_ONLY) && avahi_entry_is_registered(s, e, i))
+                 avahi_server_prepare_response(s, i, e, unicast_response, 0);
+
+     } else {
+@@ -132,7 +132,7 @@
+         /* Handle all other queries */
+
+         for (e = avahi_hashmap_lookup(s->entries_by_key, k); e; e = e->by_key_next)
+-            if (!e->dead && avahi_entry_is_registered(s, e, i))
++            if (!e->dead && !(e->flags & AVAHI_PUBLISH_PROBE_ONLY) && avahi_entry_is_registered(s, e, i))
+                 avahi_server_prepare_response(s, i, e, unicast_response, 0);
+     }
+
+--- a/avahi-daemon/dbus-protocol.c
++++ b/avahi-daemon/dbus-protocol.c
+@@ -295,7 +295,9 @@
+         return dbus_parsing_error("Error parsing Server::GetVersionString message", error);
+     }
+
+-    return avahi_dbus_respond_string(c, m, PACKAGE_STRING);
++    if (getenv("DISCOVERY_PASSIVE_BROWSER"))
++        return avahi_dbus_respond_string(c, m, PACKAGE_STRING " discovery-probe-v2");
++    return avahi_dbus_respond_string(c, m, PACKAGE_STRING);
+ }
+
+ static DBusHandlerResult dbus_get_api_version(DBusConnection *c, DBusMessage *m, DBusError *error) {
+--- a/avahi-core/iface.c
++++ b/avahi-core/iface.c
+@@ -615,7 +615,8 @@
+     assert(i);
+     assert(key);
+
+-    if (!i->announcing)
++    /* The dedicated bridge accounts for outgoing queries across families. */
++    if (!i->announcing || getenv("DISCOVERY_PASSIVE_BROWSER"))
+         return 0;
+
+     return avahi_query_scheduler_post(i->query_scheduler, key, immediately, ret_id);

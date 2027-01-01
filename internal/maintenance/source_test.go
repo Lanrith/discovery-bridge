@@ -30,7 +30,7 @@ type maintenanceWorkflow struct {
 }
 
 var maintenanceWorkflows = []maintenanceWorkflow{
-	{path: ".github/workflows/build-release.yml", callee: "publish-release.yml", collector: true},
+	{path: ".github/legacy/build-release.yml", callee: "publish-release.yml", collector: true},
 	{path: ".github/workflows/update-inputs.yml", callee: "security-proposal.yml"},
 	{path: ".github/workflows/security-review.yml", callee: "security-review.yml"},
 	{path: ".github/workflows/cleanup-artifacts.yml", callee: "cleanup-artifacts.yml"},

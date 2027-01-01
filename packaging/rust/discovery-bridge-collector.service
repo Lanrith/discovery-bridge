@@ -1,0 +1,31 @@
+[Unit]
+Description=Discovery Bridge collector
+After=avahi-daemon.service discovery-bridge-publisher.service
+Wants=avahi-daemon.service discovery-bridge-publisher.service
+Conflicts=discovery-bridge.service
+
+[Service]
+User=discovery-bridge-collector
+Group=discovery-bridge-native
+SupplementaryGroups=discovery-bridge-probes
+Type=exec
+ExecStartPre=/usr/bin/discovery-bridge check
+ExecStart=/usr/bin/discovery-bridge --state /var/lib/discovery-bridge-collector/discovery.db collector
+StateDirectory=discovery-bridge-collector
+StateDirectoryMode=0700
+RuntimeDirectory=discovery-bridge-native
+RuntimeDirectoryMode=0750
+CapabilityBoundingSet=
+Restart=on-failure
+RestartSec=2s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+MemoryMax=192M
+TasksMax=64
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,23 @@
+[package]
+name = "discovery-workload"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+discovery-core.workspace = true
+discovery-mdns.workspace = true
+serde.workspace = true
+tokio.workspace = true
+discovery-transport.workspace = true
+discovery-state.workspace = true
+serde_json.workspace = true
+nix.workspace = true
+discovery-dns.workspace = true
+discovery-policy.workspace = true

@@ -1,0 +1,26 @@
+{
+  "peer": {
+    "scope": "apps",
+    "hostname": "router.example.test",
+    "address": "[2001:db8:2::1]:9444",
+    "tls": {"ca":"/tls/ca.crt","certificate":"/tls/tls.crt","key":"/tls/tls.key"}
+  },
+  "services": [{
+    "namespace": "discovery-lab",
+    "name": "speed",
+    "template": {
+      "resource": "${SPEED_SERVICE_UID}",
+      "port_id": "http",
+      "host": "speed.local.",
+      "label": "Speed Test",
+      "service": "_http._tcp",
+      "subtypes": [],
+      "txt": [[112,97,116,104,61,47]],
+      "addresses": ["2001:db8:3::22"],
+      "port": 0,
+      "ready": false,
+      "issued": 0,
+      "expires": 0
+    }
+  }]
+}

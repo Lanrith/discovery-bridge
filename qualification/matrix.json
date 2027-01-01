@@ -1,0 +1,258 @@
+[
+  {
+    "id": "AC01",
+    "status": "unverified",
+    "case": "Start LAN-only without cluster credentials, remote listeners or translation. Browse the [example printer](#getting-from-a-browse-to-an-endpoint) from `office`. Resolve SRV, TXT and each address separately.",
+    "regressions": []
+  },
+  {
+    "id": "AC02",
+    "status": "unverified",
+    "case": "Give `office` its own local service. Try the reverse path, a transitive path via `office`, an excluded link and an unapproved workload. Try direct names, subtype, enumeration, reverse and `ANY`.",
+    "regressions": []
+  },
+  {
+    "id": "AC03",
+    "status": "unverified",
+    "case": "Restrict an active rule to IPP. On a fresh name query the host before SRV, then supply SRV, TXT and the address in stages. Deny the subtype, then the host. Repeat with an alias and a host-only grant.",
+    "regressions": []
+  },
+  {
+    "id": "AC04",
+    "status": "unverified",
+    "case": "Let an empty watch reach maximum backoff. Immediately after a browse, add a device that answers only that configured type. Separately add a host with no service and an unknown type that answers enumeration.",
+    "regressions": [
+      "R01",
+      "R08"
+    ]
+  },
+  {
+    "id": "AC05",
+    "status": "unverified",
+    "case": "Deliver records out of order across transports. Move the only address to another source, omit TXT, set port zero, use a root or foreign target and send conflicting SRVs in separate trials. Also omit just the PTR.",
+    "regressions": []
+  },
+  {
+    "id": "AC06",
+    "status": "unverified",
+    "case": "Use binary TXT, an empty string, zero-octet TXT, duplicate keys, escaped dots, UTF-8, case variants, 63- and 64-octet labels, subtypes and multiple addresses.",
+    "regressions": []
+  },
+  {
+    "id": "AC07",
+    "status": "unverified",
+    "case": "In the [example subnet](#example-policy) test IPv4 endings .0, .127, .128 and .255, plus a foreign address, loopback and a link-local IPv6 sender before and after exclusion. Repeat with additional records and delegated reverse DNS.",
+    "regressions": [
+      "R04",
+      "R09"
+    ]
+  },
+  {
+    "id": "AC08",
+    "status": "unverified",
+    "case": "Collide hosts only, instances only, then both on two sources. Add a local owner before and after imports. Reverse arrival order, restart, collide with a reserved alias and remove one source.",
+    "regressions": [
+      "R02"
+    ]
+  },
+  {
+    "id": "AC09",
+    "status": "unverified",
+    "case": "Exercise each [question form](#what-to-send), including direct unicast, probes, legacy ports and continued known answers. Offer TTL 4 with known TTLs 1, 2 and 3. Fail one send.",
+    "regressions": []
+  },
+  {
+    "id": "AC10",
+    "status": "unverified",
+    "case": "Queue a 12 s record for 4 s. Repeat a hint and snapshot. Sample at 1 s and just below 1 s remaining. Exercise a silent 120 s record, suspend and a clock rollback separately.",
+    "regressions": [
+      "R10",
+      "R11"
+    ]
+  },
+  {
+    "id": "AC11",
+    "status": "unverified",
+    "case": "Send a goodbye on IPv6 for data also seen over IPv4. Rescue at 900 ms, then repeat without rescue. Split a flush burst and deliver an older packet late.",
+    "regressions": []
+  },
+  {
+    "id": "AC12",
+    "status": "unverified",
+    "case": "Share a host and enumeration PTR between instances. Reset one local registration while a matching remote enumeration is live. Repeat unchanged renewals.",
+    "regressions": [
+      "R02",
+      "R03",
+      "R10",
+      "R14"
+    ]
+  },
+  {
+    "id": "AC13",
+    "status": "unverified",
+    "case": "Shut down cleanly, kill or pause the collector, stall the publisher and drop goodbyes separately. Probe around the [fixed TTL deadlines](#independent-clocks) and repeat with a shorter source lease.",
+    "regressions": [
+      "R02",
+      "R13"
+    ]
+  },
+  {
+    "id": "AC14",
+    "status": "unverified",
+    "case": "Restart the mDNS engine, overflow a required event queue, change a selected address and reuse an interface index. Also change an unrelated interface.",
+    "regressions": [
+      "R02",
+      "R09",
+      "R13"
+    ]
+  },
+  {
+    "id": "AC15",
+    "status": "unverified",
+    "case": "Try unknown and duplicate fields, a self-export and overlapping zones on first start and reload. Revoke an active rule with responses queued, then submit a valid addition.",
+    "regressions": []
+  },
+  {
+    "id": "AC16",
+    "status": "unverified",
+    "case": "On view and registration paths, replay an older generation, change session within a generation and mutate a revision. Also roll back a view's policy revision. Repeat after restart and simulated state loss.",
+    "regressions": [
+      "R02",
+      "R05"
+    ]
+  },
+  {
+    "id": "AC17",
+    "status": "unverified",
+    "case": "Exercise each [capacity and demand limit](#qualification-profile) separately, including duplicate waiters and one cancellation. Hold backend release acknowledgements. Free one slot as newer work arrives.",
+    "regressions": [
+      "R01",
+      "R03"
+    ]
+  },
+  {
+    "id": "AC18",
+    "status": "unverified",
+    "case": "Put identical names on two links. Query the staff resolver, then a denied view with the first cache warm. Test forward, reverse, static overrides, browse, subtype, enumeration, `ANY`, `NSEC` and `NSEC3`. Try foreign zones, transfers and updates directly.",
+    "regressions": [
+      "R04"
+    ]
+  },
+  {
+    "id": "AC19",
+    "status": "fail",
+    "case": "Run cold, warm, silent and link-loss cases directly and through the real chain. Pipeline warm behind cold on TCP, cancel a waiter, force UDP truncation with and without EDNS, and exercise DNS64.",
+    "regressions": [
+      "R12",
+      "R15"
+    ]
+  },
+  {
+    "id": "AC20",
+    "status": "unverified",
+    "case": "Give equivalent native grants to a DNS-only client, a standalone namespace and a pod. Test the same unmodified mDNS browser with each attachment. Break loopback, restore it, then introduce a local name conflict.",
+    "regressions": []
+  },
+  {
+    "id": "AC21",
+    "status": "unverified",
+    "case": "Revoke opt-in, identity, credentials and policy separately. Reuse PID, name or IP, move nodes and kill the broker with a paused worker. Separately isolate the reader and withhold view, admission and API refresh in turn.",
+    "regressions": [
+      "R11"
+    ]
+  },
+  {
+    "id": "AC22",
+    "status": "unverified",
+    "case": "On an IPv6 controller run a fixed `.local.` host query, a cold qualified lookup, a real `svc.cluster.local.` name and an unrelated name through the application adapter. Saturate cold interests.",
+    "regressions": [
+      "R12",
+      "R15"
+    ]
+  },
+  {
+    "id": "AC23",
+    "status": "unverified",
+    "case": "Resolve `speed.example.test.` with export disabled. Register [Speed Test](#kubernetes-adapter) first with a generic producer, then separately with Kubernetes. Grant LAN alone, add a workload grant, then send an empty replacement. Try a grant to Discovery DNS.",
+    "regressions": [
+      "R06"
+    ]
+  },
+  {
+    "id": "AC24",
+    "status": "unverified",
+    "case": "Run the [two-entry renewal test](#generic-registration). Change Service UID mid-read and supply foreign, terminating, incomplete or stale slices. Try `publishNotReadyAddresses`, a mismatched port, an old replacement and a DNS-sourced registration with a shorter TTL.",
+    "regressions": []
+  },
+  {
+    "id": "AC25",
+    "status": "unverified",
+    "case": "Try unprotected transport, a wrong peer, a reader attempting publication, a forged identity, a mismatched view or request, and an out-of-range VIP. Include a malformed entry in an otherwise valid replacement.",
+    "regressions": []
+  },
+  {
+    "id": "AC26",
+    "status": "unverified",
+    "case": "Exercise the [address matrix](#10-address-families-and-translation) over each transport. Add a native address after synthesis. Test NAT64, mapped and unmapped NAT46, unequal generations, an invalid route and loss of each translator.",
+    "regressions": [
+      "R07"
+    ]
+  },
+  {
+    "id": "AC27",
+    "status": "unverified",
+    "case": "Run the [load trials](#load-trials) on AMD64 and ARM64. Maintain reads, renewal and churn for 60 min on each.",
+    "regressions": [
+      "R03",
+      "R10"
+    ]
+  },
+  {
+    "id": "AC28",
+    "status": "unverified",
+    "case": "Block a test application port, then permit it in the harness. On a working translated path remove and restore only the downstream return route, keeping the router's sampled routes valid.",
+    "regressions": []
+  },
+  {
+    "id": "AC29",
+    "status": "unverified",
+    "case": "Render discovery disabled, the [LAN-only grant example](#owner-configuration) and then explicit DNS, workload and producer grants. Change a VLAN prefix, add a nested exclusion and try an unknown network.",
+    "regressions": []
+  },
+  {
+    "id": "AC30",
+    "status": "unverified",
+    "case": "Boot with a delayed interface. Check Avahi reflection, D-Bus permissions and nftables counters. Remove and restore the selected link, first empty and then with a device.",
+    "regressions": []
+  },
+  {
+    "id": "AC31",
+    "status": "unverified",
+    "case": "From a pod, resolve a cluster Service via CoreDNS and an ExternalDNS-managed name and cold sensor via CoreDNS and Unbound. Stop Discovery DNS, let caches expire and repeat. Restart it and query a fresh sensor name.",
+    "regressions": []
+  },
+  {
+    "id": "AC32",
+    "status": "unverified",
+    "case": "Enable a workload reader alone, then a producer alone, then both. Test Cilium policy and router admission independently, including a reader attempting a write. Remove the producer.",
+    "regressions": []
+  },
+  {
+    "id": "AC33",
+    "status": "unverified",
+    "case": "Vary the discovery grant and the Policy Agent's application permission independently for an ESPHome test endpoint on TCP 6053. Test all four combinations.",
+    "regressions": []
+  },
+  {
+    "id": "AC34",
+    "status": "unverified",
+    "case": "As an authorised operator inspect permitted and blocked paths. Repeat with a reader denied the source network. Expire translator readiness, disconnect monitoring and the Console, then restore them.",
+    "regressions": []
+  },
+  {
+    "id": "AC35",
+    "status": "unverified",
+    "case": "Test router-first and cluster-first upgrades with a signed image and Flux-managed workloads. Exercise a name conflict, replay, canary rollback and broker removal after rescheduling.",
+    "regressions": []
+  }
+]

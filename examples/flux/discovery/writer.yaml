@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: lab-writer
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-publisher
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: service-publisher}
+  template:
+    metadata:
+      labels: {app: service-publisher}
+    spec:
+      serviceAccountName: lab-writer
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: publisher
+          image: registry.example.test/lab/discovery-bridge@sha256:${DISCOVERY_DIGEST}
+          args: ["--config", "/rule/publication.json", "--state", "/state/writer.db", "kubernetes"]
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+          resources:
+            requests: {cpu: 25m, memory: 32Mi}
+            limits: {cpu: 250m, memory: 128Mi}
+          volumeMounts:
+            - {name: writer, mountPath: /tls, readOnly: true}
+            - {name: rule, mountPath: /rule, readOnly: true}
+            - {name: state, mountPath: /state}
+      volumes:
+        - name: rule
+          configMap: {name: publication-rule}
+        - name: writer
+          secret: {secretName: lab-service-writer, defaultMode: 0440}
+        - name: state
+          persistentVolumeClaim: {claimName: enrolled-writer}

@@ -1,0 +1,23 @@
+[package]
+name = "discovery-registration"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+discovery-core.workspace = true
+k8s-openapi.workspace = true
+kube.workspace = true
+discovery-policy.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+discovery-state.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
