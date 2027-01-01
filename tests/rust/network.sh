@@ -5,7 +5,11 @@ binary=${BRIDGE_BINARY:-target/debug/discovery-bridge}
 [[ $(id -u) == 0 && $(ip -o link | wc -l) == 1 && $(readlink /proc/self/ns/net) != "$(readlink /proc/1/ns/net)" ]]
 mount --make-rprivate /
 mount -t tmpfs tmpfs /run
-mkdir /run/avahi-daemon
+mkdir /run/avahi-daemon /run/checkout
+# Python reopens scripts by absolute path. The mapped UID can read the
+# checkout but may lack traversal rights on the runner's home directory.
+mount --no-canonicalize --bind . /run/checkout
+cd /run/checkout
 ip link set lo up
 ip netns add source
 ip netns add client
