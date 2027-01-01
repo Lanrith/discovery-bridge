@@ -1,0 +1,11 @@
+{
+  "revision": 1,
+  "links": [
+    {"id":"devices","interface":"devices","families":["v4","v6"],"prefixes":["192.0.2.0/24","2001:db8:1::/64"],"exclude":["192.0.2.128/25"],"zone":"devices.example.test.","reverse":["2.0.192.in-addr.arpa."]},
+    {"id":"office","interface":"office","families":["v4","v6"],"prefixes":["198.51.100.0/24","2001:db8:2::/64"]}
+  ],
+  "browse":["_ipp._tcp","_esphomelib._tcp","_home-assistant._tcp"],
+  "sharing":[
+    {"from":"devices","to":"office","endpoints":["v4","v6"]}
+  ]
+}

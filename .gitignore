@@ -2,3 +2,7 @@
 /build-inputs/
 coverage.out
 *.test
+
+/target/
+
+__pycache__/

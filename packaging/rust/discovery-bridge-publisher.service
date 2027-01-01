@@ -1,0 +1,27 @@
+[Unit]
+Description=Discovery Bridge probe ownership
+After=avahi-daemon.service
+Wants=avahi-daemon.service
+Conflicts=discovery-bridge.service
+
+[Service]
+User=discovery-bridge-publisher
+Group=discovery-bridge-probes
+Type=exec
+ExecStart=/usr/bin/discovery-bridge publisher
+RuntimeDirectory=discovery-bridge-publisher
+RuntimeDirectoryMode=0750
+CapabilityBoundingSet=
+Restart=on-failure
+RestartSec=2s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+MemoryMax=192M
+TasksMax=64
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target
