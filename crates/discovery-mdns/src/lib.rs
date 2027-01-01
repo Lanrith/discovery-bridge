@@ -379,7 +379,12 @@ pub fn packets(
 mod tests {
     use super::*;
     use proptest::prelude::*;
-    proptest! {#[test]fn arbitrary_packet_is_bounded(v in prop::collection::vec(any::<u8>(),0..1000)){let _=parse(&v);}}
+    proptest! {
+        #[test]
+        fn arbitrary_packet_is_bounded(v in prop::collection::vec(any::<u8>(), 0..=9001)) {
+            let _ = parse(&v);
+        }
+    }
     #[test]
     fn compression_loop() {
         let mut buf = header(0, 0, [1, 0, 0, 0]);

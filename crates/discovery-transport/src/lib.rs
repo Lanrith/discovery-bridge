@@ -150,13 +150,16 @@ impl Listener {
         let mut tasks = JoinSet::new();
         loop {
             tokio::select! {
-                Some(_)=tasks.join_next()=>{}
-                result=listener.accept()=>{
-                    let (stream,addr)=result?;
-                    if tasks.len()>=64 || !self.clients.iter().any(|n|n.contains(&addr.ip())){continue}
-                    let (tls,peer,jobs)=(tls.clone(),self.clone(),jobs.clone());
-                    tasks.spawn(async move{
-                        let _=timeout(Duration::from_secs(8),peer.handle(tls,stream,jobs)).await;
+                Some(_) = tasks.join_next() => {}
+                result = listener.accept() => {
+                    let (stream, addr) = result?;
+                    if tasks.len() >= 64 || !self.clients.iter().any(|n| n.contains(&addr.ip())) {
+                        continue;
+                    }
+                    let (tls, peer, jobs) = (tls.clone(), self.clone(), jobs.clone());
+                    tasks.spawn(async move {
+                        let request = peer.handle(tls, stream, jobs);
+                        let _ = timeout(Duration::from_secs(8), request).await;
                     });
                 }
             }

@@ -86,7 +86,7 @@ async fn answer(mut s: UnixStream, policy: u64, tx: mpsc::Sender<Request>) -> Re
     tx.try_send(request)
         .map_err(|_| anyhow::anyhow!("DNS capacity"))?;
     tokio::select! {
-        reply = rx => write(&mut s,&reply?).await,
+        reply = rx => write(&mut s, &reply?).await,
         _ = s.read_u8() => anyhow::bail!("DNS client disconnected"),
     }
 }
@@ -98,9 +98,9 @@ pub async fn native(policy: u64, tx: mpsc::Sender<Request>) -> Result<()> {
         tokio::select! {
             Some(_) = tasks.join_next() => {}
             stream = listener.accept() => {
-                let (s,_) = stream?;
-                if tasks.len()<64 && authorize_local(&s,expected).is_ok(){
-                    tasks.spawn(timeout(Duration::from_millis(6250),answer(s,policy,tx.clone())));
+                let (s, _) = stream?;
+                if tasks.len() < 64 && authorize_local(&s, expected).is_ok() {
+                    tasks.spawn(timeout(Duration::from_millis(6250), answer(s, policy, tx.clone())));
                 }
             }
         }
@@ -131,8 +131,10 @@ async fn forward(mut r: Request, policy: u64) {
         Ok::<_, anyhow::Error>(data)
     };
     let data = tokio::select! {
-        _ = r.response.closed()=>return,
-        result=timeout(Duration::from_millis(6250),job)=>result.ok().and_then(Result::ok).unwrap_or_else(||dns::error(&r,2)),
+        _ = r.response.closed() => return,
+        result = timeout(Duration::from_millis(6250), job) => {
+            result.ok().and_then(Result::ok).unwrap_or_else(|| dns::error(&r, 2))
+        }
     };
     let _ = r.response.send(data);
 }
@@ -148,9 +150,11 @@ pub async fn frontend(p: &Policy) -> Result<()> {
     ensure!(!servers.is_empty(), "no granted DNS listeners");
     loop {
         tokio::select! {
-            Some(r)=queue.recv()=>{requests.spawn(forward(r,p.revision));}
-            Some(result)=servers.join_next()=>return result?,
-            Some(_)=requests.join_next()=>{}
+            Some(r) = queue.recv() => {
+                requests.spawn(forward(r, p.revision));
+            }
+            Some(result) = servers.join_next() => return result?,
+            Some(_) = requests.join_next() => {}
         }
     }
 }
@@ -304,9 +308,9 @@ pub async fn publisher(p: &Policy) -> Result<()> {
         tokio::select! {
             Some(_) = tasks.join_next() => {}
             stream = listener.accept() => {
-                let (s,_) = stream?;
-                if tasks.len()<64 && authorize_local(&s,expected).is_ok(){
-                    tasks.spawn(probes(s,p.revision,interfaces.clone()));
+                let (s, _) = stream?;
+                if tasks.len() < 64 && authorize_local(&s, expected).is_ok() {
+                    tasks.spawn(probes(s, p.revision, interfaces.clone()));
                 }
             }
         }

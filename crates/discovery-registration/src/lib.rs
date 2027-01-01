@@ -189,7 +189,21 @@ mod tests {
     use super::*;
     use serde_json::json;
     fn entry(id: &str, now: u64) -> Entry {
-        serde_json::from_value(json!({"resource":id,"port_id":"http","label":"Speed Test","service":"_http._tcp","subtypes":[],"host":"speed.local.","port":80,"addresses":["2001:db8:3::22"],"txt":[[112,97,116,104,61,47]],"ready":true,"issued":now,"expires":now+15000})).unwrap()
+        serde_json::from_value(json!({
+            "resource": id,
+            "port_id": "http",
+            "label": "Speed Test",
+            "service": "_http._tcp",
+            "subtypes": [],
+            "host": "speed.local.",
+            "port": 80,
+            "addresses": ["2001:db8:3::22"],
+            "txt": [[112, 97, 116, 104, 61, 47]],
+            "ready": true,
+            "issued": now,
+            "expires": now + 15000
+        }))
+        .unwrap()
     }
     #[test]
     fn inconclusive_does_not_renew() {
@@ -209,12 +223,70 @@ mod tests {
     }
     #[test]
     fn external_port_and_slice_ownership() {
-        let svc=serde_json::from_value(json!({
-            "metadata":{"uid":"A","namespace":"lab","name":"speed"},
-            "spec":{"type":"LoadBalancer","ports":[{"name":"http","port":80,"targetPort":3000},{"name":"https","port":443}]},
-            "status":{"loadBalancer":{"ingress":[{"ip":"2001:db8:3::22"}]}}
-        })).unwrap();
-        let mut slice = json!({"metadata":{"namespace":"lab","labels":{"kubernetes.io/service-name":"speed"},"ownerReferences":[{"name":"speed","uid":"A","kind":"Service","apiVersion":"v1"}]},"addressType":"IPv6","ports":[{"name":"http","port":3000}],"endpoints":[{"addresses":["2001:db8:4::12"],"conditions":{"ready":true}}]});
+        let svc = serde_json::from_value(json!({
+            "metadata": {
+                "uid": "A",
+                "namespace": "lab",
+                "name": "speed"
+            },
+            "spec": {
+                "type": "LoadBalancer",
+                "ports": [
+                    {
+                        "name": "http",
+                        "port": 80,
+                        "targetPort": 3000
+                    },
+                    {
+                        "name": "https",
+                        "port": 443
+                    }
+                ]
+            },
+            "status": {
+                "loadBalancer": {
+                    "ingress": [
+                        {
+                            "ip": "2001:db8:3::22"
+                        }
+                    ]
+                }
+            }
+        }))
+        .unwrap();
+        let mut slice = json!({
+            "metadata": {
+                "namespace": "lab",
+                "labels": {
+                    "kubernetes.io/service-name": "speed"
+                },
+                "ownerReferences": [
+                    {
+                        "name": "speed",
+                        "uid": "A",
+                        "kind": "Service",
+                        "apiVersion": "v1"
+                    }
+                ]
+            },
+            "addressType": "IPv6",
+            "ports": [
+                {
+                    "name": "http",
+                    "port": 3000
+                }
+            ],
+            "endpoints": [
+                {
+                    "addresses": [
+                        "2001:db8:4::12"
+                    ],
+                    "conditions": {
+                        "ready": true
+                    }
+                }
+            ]
+        });
         let evaluate = |s| {
             kubernetes::evaluate(
                 "lab",

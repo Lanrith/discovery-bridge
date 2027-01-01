@@ -50,24 +50,32 @@ pub async fn serve(d: Diagnostics, tx: mpsc::Sender<Query>) -> Result<()> {
     let mut tasks = JoinSet::new();
     loop {
         tokio::select! {
-            Some(_)=tasks.join_next()=>{}
-            result=listener.accept()=>{
-                let (mut stream,_)=result?;
-                if tasks.len()>=4 || authorize_local(&stream,d.uid).is_err(){continue}
-                let tx=tx.clone();
-                tasks.spawn(async move{
-                    let _=timeout(Duration::from_secs(2),async{
-                        let get:Get=read(&mut stream).await?;
-                        ensure!(get.schema==2 && (1..=128).contains(&get.nonce.len()),"diagnostic query");
-                        let (reply,rx)=oneshot::channel();
-                        ensure!(tx.try_send((get.nonce,reply)).is_ok(),"diagnostics capacity");
-                        write(&mut stream,&rx.await?).await
-                    }).await;
-                });
+            Some(_) = tasks.join_next() => {}
+            result = listener.accept() => {
+                let (stream, _) = result?;
+                if tasks.len() >= 4 || authorize_local(&stream, d.uid).is_err() {
+                    continue;
+                }
+                tasks.spawn(timeout(Duration::from_secs(2), answer(stream, tx.clone())));
             }
         }
     }
 }
+
+async fn answer(mut stream: UnixStream, tx: mpsc::Sender<Query>) -> Result<()> {
+    let get: Get = read(&mut stream).await?;
+    ensure!(
+        get.schema == 2 && (1..=128).contains(&get.nonce.len()),
+        "diagnostic query"
+    );
+    let (reply, rx) = oneshot::channel();
+    ensure!(
+        tx.try_send((get.nonce, reply)).is_ok(),
+        "diagnostics capacity"
+    );
+    write(&mut stream, &rx.await?).await
+}
+
 pub async fn fetch(socket: &Path, uid: u32) -> Result<()> {
     let mut stream = UnixStream::connect(socket).await?;
     authorize_local(&stream, uid)?;

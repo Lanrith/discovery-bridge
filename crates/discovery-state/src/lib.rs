@@ -215,9 +215,12 @@ impl Store {
             if occupied.contains(&name) {
                 continue;
             }
-            let changed=tx.execute("INSERT OR IGNORE INTO aliases VALUES(?1,?2,?3,?4,?5)
-                ON CONFLICT(destination,source,original) DO UPDATE SET alias=excluded.alias,counter=excluded.counter",
-                params![to,from,orig,name.wire(),n])?;
+            let changed = tx.execute(
+                "INSERT OR IGNORE INTO aliases VALUES(?1,?2,?3,?4,?5)
+                 ON CONFLICT(destination,source,original) DO UPDATE
+                 SET alias=excluded.alias,counter=excluded.counter",
+                params![to, from, orig, name.wire(), n],
+            )?;
             if changed != 0 {
                 tx.commit()?;
                 return Ok(name);

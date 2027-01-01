@@ -276,20 +276,39 @@ impl Service {
         let mut tasks = JoinSet::new();
         loop {
             tokio::select! {
-                data=udp.recv_from(&mut buf)=>{
-                    let (n,peer)=data?;
-                    if n<12 || buf[2]&128!=0 {continue}
-                    if tasks.len()>=128{let _=udp.try_send_to(&header(packet_id(&buf),0x8002,[0;4]),peer);continue}
-                    let socket=udp.clone();let s=self.clone();let view=resolver.id.clone();let packet=buf[..n].to_vec();
-                    tasks.spawn(async move{let reply=s.resolve(view,peer.ip(),packet,false).await;let _=socket.try_send_to(&reply,peer);});
+                data = udp.recv_from(&mut buf) => {
+                    let (n, peer) = data?;
+                    if n < 12 || buf[2] & 128 != 0 {
+                        continue;
+                    }
+                    if tasks.len() >= 128 {
+                        let fail = header(packet_id(&buf), 0x8002, [0; 4]);
+                        let _ = udp.try_send_to(&fail, peer);
+                        continue;
+                    }
+
+                    let socket = udp.clone();
+                    let service = self.clone();
+                    let view = resolver.id.clone();
+                    let packet = buf[..n].to_vec();
+                    tasks.spawn(async move {
+                        let reply = service.resolve(view, peer.ip(), packet, false).await;
+                        let _ = socket.try_send_to(&reply, peer);
+                    });
                 }
-                result=tcp.accept()=>{
-                    let (stream,peer)=result?;
-                    let Ok(permit)=self.connections.clone().try_acquire_owned() else{continue};
-                    let s=self.clone();let view=resolver.id.clone();
-                    tasks.spawn(async move{let _permit=permit;let _=s.connection(stream,view,peer.ip()).await;});
+                result = tcp.accept() => {
+                    let (stream, peer) = result?;
+                    let Ok(permit) = self.connections.clone().try_acquire_owned() else {
+                        continue;
+                    };
+                    let service = self.clone();
+                    let view = resolver.id.clone();
+                    tasks.spawn(async move {
+                        let _permit = permit;
+                        let _ = service.connection(stream, view, peer.ip()).await;
+                    });
                 }
-                Some(_)=tasks.join_next()=>{}
+                Some(_) = tasks.join_next() => {}
             }
         }
     }
@@ -314,16 +333,21 @@ impl Service {
         loop {
             let response = tokio::select! {
                 biased;
-                result=&mut read=>return result,
-                Some(result)=pending.join_next()=>result?,
-                Some(packet)=rx.recv()=>{
-                    if pending.len()>=16{header(packet_id(&packet),0x8002,[0;4])}
-                    else{
-                        let s=self.clone();let v=view.clone();
-                        pending.spawn(async move{s.resolve(v,client,packet,true).await});continue
+                result = &mut read => return result,
+                Some(result) = pending.join_next() => result?,
+                Some(packet) = rx.recv() => {
+                    if pending.len() >= 16 {
+                        header(packet_id(&packet), 0x8002, [0; 4])
+                    } else {
+                        let service = self.clone();
+                        let destination = view.clone();
+                        pending.spawn(async move {
+                            service.resolve(destination, client, packet, true).await
+                        });
+                        continue;
                     }
                 }
-                _=tokio::time::sleep(self.budget+Duration::from_secs(5))=>return Ok(())
+                _ = tokio::time::sleep(self.budget + Duration::from_secs(5)) => return Ok(()),
             };
             timeout(Duration::from_secs(1), async {
                 writer.write_u16(response.len() as u16).await?;
@@ -374,12 +398,32 @@ pub fn adapter_answer(r: &Request, facts: &[Fact], now: u64) -> Vec<u8> {
         .collect();
     format_response(&r.msg, r.tcp, 0, &answers, None)
 }
-pub async fn forward(r: &Request, upstream: std::net::SocketAddr) -> Result<Vec<u8>> {
+/// Stop waiting on the upstream when the local client has disconnected.
+/// Measure the forwarding budget from receipt, including time spent queued.
+pub async fn forward(mut r: Request, upstream: std::net::SocketAddr, budget: Duration) {
+    let deadline = r.started + budget;
+    let query = forward_packet(&r.packet, r.tcp, upstream);
+    let result = tokio::select! {
+        _ = r.response.closed() => return,
+        reply = tokio::time::timeout_at(deadline, query) => reply,
+    };
+    let data = result
+        .ok()
+        .and_then(Result::ok)
+        .unwrap_or_else(|| error(&r, 2));
+    let _ = r.response.send(data);
+}
+
+async fn forward_packet(
+    packet: &[u8],
+    tcp: bool,
+    upstream: std::net::SocketAddr,
+) -> Result<Vec<u8>> {
     let mut reply;
-    if r.tcp {
+    if tcp {
         let mut stream = TcpStream::connect(upstream).await?;
-        stream.write_u16(r.packet.len().try_into()?).await?;
-        stream.write_all(&r.packet).await?;
+        stream.write_u16(packet.len().try_into()?).await?;
+        stream.write_all(packet).await?;
         reply = vec![0; stream.read_u16().await? as usize];
         stream.read_exact(&mut reply).await?;
     } else {
@@ -390,13 +434,13 @@ pub async fn forward(r: &Request, upstream: std::net::SocketAddr) -> Result<Vec<
         })
         .await?;
         s.connect(upstream).await?;
-        s.send(&r.packet).await?;
+        s.send(packet).await?;
         reply = vec![0; 65535];
         let n = s.recv(&mut reply).await?;
         reply.truncate(n);
     }
     ensure!(
-        reply.len() >= 12 && packet_id(&reply) == r.msg.id && reply[2] & 128 != 0,
+        reply.len() >= 12 && packet_id(&reply) == packet_id(packet) && reply[2] & 128 != 0,
         "invalid upstream reply"
     );
     Ok(reply)

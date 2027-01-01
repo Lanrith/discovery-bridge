@@ -128,8 +128,18 @@ impl Ready {
                 }
                 _ => continue,
             };
-            if !rule.endpoints.contains(&Family::of(address)) || !rule.allows_ip(address) ||
-                native.iter().any(|a|a.until>now && a.record.name==f.record.name && matches!(a.record.data,Data::Ip(v) if v.is_ipv4()==address.is_ipv4() && rule.allows_ip(v))){continue}
+            let has_native = native.iter().any(|candidate| {
+                candidate.until > now
+                    && candidate.record.name == f.record.name
+                    && matches!(candidate.record.data, Data::Ip(v)
+                        if v.is_ipv4() == address.is_ipv4() && rule.allows_ip(v))
+            });
+            if !rule.endpoints.contains(&Family::of(address))
+                || !rule.allows_ip(address)
+                || has_native
+            {
+                continue;
+            }
             let mut v = f.clone();
             v.record.data = Data::Ip(address);
             v.until = v.until.min(self.until);

@@ -195,12 +195,69 @@ mod tests {
     use serde_json::json;
     #[test]
     fn pod_binding_requires_both_opt_in_and_operator_selector() {
-        let r=serde_json::from_value(json!({"namespace":"lab","account":"reader","application":"app","interface":"eth0","output":"/run","labels":[["app","sensor"]],"peer":{"scope":"lab","address":"192.0.2.1:9000","hostname":"router.test","tls":{"ca":"ca","certificate":"cert","key":"key"}}})).unwrap();
-        let mut p:KubePod=serde_json::from_value(json!({
-            "metadata":{"namespace":"lab","uid":"uid","labels":{"app":"sensor"},"annotations":{"discovery.lanrith.io/reader":"true"}},
-            "spec":{"nodeName":"node","serviceAccountName":"reader","containers":[]},
-            "status":{"phase":"Running","podIPs":[{"ip":"2001:db8::1"}],"containerStatuses":[{"name":"app","state":{"running":{}},"containerID":"runtime://42","image":"","imageID":"","ready":true,"restartCount":0}]}
-        })).unwrap();
+        let r = serde_json::from_value(json!({
+            "namespace": "lab",
+            "account": "reader",
+            "application": "app",
+            "interface": "eth0",
+            "output": "/run",
+            "labels": [
+                [
+                    "app",
+                    "sensor"
+                ]
+            ],
+            "peer": {
+                "scope": "lab",
+                "address": "192.0.2.1:9000",
+                "hostname": "router.test",
+                "tls": {
+                    "ca": "ca",
+                    "certificate": "cert",
+                    "key": "key"
+                }
+            }
+        }))
+        .unwrap();
+        let mut p: KubePod = serde_json::from_value(json!({
+            "metadata": {
+                "namespace": "lab",
+                "uid": "uid",
+                "labels": {
+                    "app": "sensor"
+                },
+                "annotations": {
+                    "discovery.lanrith.io/reader": "true"
+                }
+            },
+            "spec": {
+                "nodeName": "node",
+                "serviceAccountName": "reader",
+                "containers": []
+            },
+            "status": {
+                "phase": "Running",
+                "podIPs": [
+                    {
+                        "ip": "2001:db8::1"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "name": "app",
+                        "state": {
+                            "running": {}
+                        },
+                        "containerID": "runtime://42",
+                        "image": "",
+                        "imageID": "",
+                        "ready": true,
+                        "restartCount": 0
+                    }
+                ]
+            }
+        }))
+        .unwrap();
         let a = Attachment {
             inode: 42,
             index: 2,

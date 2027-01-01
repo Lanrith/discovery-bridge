@@ -474,7 +474,13 @@ impl<'a> Router<'a> {
             self.last_status = now.max(1);
             eprintln!(
                 "{}",
-                serde_json::json!({"event":"status","revision":self.p.revision,"attached":self.links.len(),"records":self.links.values().map(|l|l.graph.count()).sum::<usize>(),"dns_active":self.waiters.len()})
+                serde_json::json!({
+                    "event": "status",
+                    "revision": self.p.revision,
+                    "attached": self.links.len(),
+                    "records": self.links.values().map(|l| l.graph.count()).sum::<usize>(),
+                    "dns_active": self.waiters.len()
+                })
             );
         }
         Ok(())
@@ -805,17 +811,33 @@ impl<'a> Router<'a> {
                         }
                         _ => "ownership_pending",
                     };
-                    rows.push(serde_json::json!({"source":source,"destination":destination,"service":crate::status::name(&f.record.name),
-                        "host":crate::status::name(target),"addresses":addresses,"port":port,"result":result,
-                        "observed":issued.saturating_sub(now-f.received),"until":issued+(f.until-now).min(30000)}));
+                    rows.push(serde_json::json!({
+                        "source": source,
+                        "destination": destination,
+                        "service": crate::status::name(&f.record.name),
+                        "host": crate::status::name(target),
+                        "addresses": addresses,
+                        "port": port,
+                        "result": result,
+                        "observed": issued.saturating_sub(now - f.received),
+                        "until": issued + (f.until - now).min(30000)
+                    }));
                     if rows.len() > 4096 {
                         return;
                     }
                 }
             }
         }
-        let _=tx.send(serde_json::json!({"schema":2,"nonce":nonce,"generation":self.store.generation,"revision":self.p.revision,
-            "issued":issued,"rows":rows,"attached":self.links.len(),"active_dns":self.waiters.len()}));
+        let _ = tx.send(serde_json::json!({
+            "schema": 2,
+            "nonce": nonce,
+            "generation": self.store.generation,
+            "revision": self.p.revision,
+            "issued": issued,
+            "rows": rows,
+            "attached": self.links.len(),
+            "active_dns": self.waiters.len()
+        }));
     }
     fn remote(&mut self, (request, reply): Job) {
         let now = self.now();

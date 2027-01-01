@@ -373,8 +373,25 @@ impl Rule {
             {
                 return false;
             }
-            return self.services.is_none() || live.iter().any(|f|matches!(&f.record.data,Data::Srv{port,target,..} if target==name && self.permits_srv(&f.record.name,*port,target) &&
-                live.iter().filter(|g|g.record.name==f.record.name && g.record.data.kind()==33).count()==1));
+            // A service-only path may query a host only once a single,
+            // permitted SRV establishes that host as a dependency.
+            return self.services.is_none()
+                || live.iter().any(|fact| {
+                    let Data::Srv { port, target, .. } = &fact.record.data else {
+                        return false;
+                    };
+                    target == name
+                        && self.permits_srv(&fact.record.name, *port, target)
+                        && live
+                            .iter()
+                            .filter(|other| {
+                                other.record.name == fact.record.name
+                                    && matches!(other.record.data, Data::Srv { .. })
+                            })
+                            .take(2)
+                            .count()
+                            == 1
+                });
         }
         if name.instance() {
             return matches!(kind, 33 | 16 | 255) && self.permits_type(&name.tail(1));
