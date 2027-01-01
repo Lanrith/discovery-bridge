@@ -1,0 +1,10 @@
+self-hosted-runner:
+  labels:
+    - discovery-lab
+    - amd64
+    - resolver
+    - cold-forwarding
+    - wifi
+    - warm
+    - endurance
+    - cluster

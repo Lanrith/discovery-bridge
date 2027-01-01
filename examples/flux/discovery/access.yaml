@@ -1,0 +1,74 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: controller-identity
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    resourceNames: [controller]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: identify-controller
+subjects:
+  - {kind: ServiceAccount, name: lab-reader, namespace: discovery-lab}
+roleRef: {kind: Role, name: controller-identity, apiGroup: rbac.authorization.k8s.io}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: publication-evidence
+rules:
+  - apiGroups: [""]
+    resources: [services]
+    resourceNames: [speed]
+    verbs: [get]
+  - apiGroups: [discovery.k8s.io]
+    resources: [endpointslices]
+    verbs: [list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: publication-evidence
+subjects:
+  - {kind: ServiceAccount, name: lab-writer, namespace: discovery-lab}
+roleRef: {kind: Role, name: publication-evidence, apiGroup: rbac.authorization.k8s.io}
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: controller
+spec:
+  endpointSelector:
+    matchLabels: {app: controller}
+  ingress: []
+  egress:
+    - toEntities: [kube-apiserver]
+      toPorts:
+        - ports: [{port: "443", protocol: TCP}, {port: "6443", protocol: TCP}]
+    - toCIDR: ["2001:db8:2::1/128"]
+      toPorts:
+        - ports: [{port: "9443", protocol: TCP}]
+    - toEndpoints:
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": kube-system, "k8s:k8s-app": kube-dns}
+      toPorts:
+        - ports: [{port: "53", protocol: UDP}, {port: "53", protocol: TCP}]
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: service-publisher
+spec:
+  endpointSelector:
+    matchLabels: {app: service-publisher}
+  ingress: []
+  egress:
+    - toEntities: [kube-apiserver]
+      toPorts:
+        - ports: [{port: "443", protocol: TCP}, {port: "6443", protocol: TCP}]
+    - toCIDR: ["2001:db8:2::1/128"]
+      toPorts:
+        - ports: [{port: "9444", protocol: TCP}]

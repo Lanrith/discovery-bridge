@@ -4,5 +4,6 @@ coverage.out
 *.test
 
 /target/
+/integrations/*.patch
 
 __pycache__/

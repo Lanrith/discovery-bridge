@@ -1,0 +1,14 @@
+cluster.local:10056 {
+    bind 127.0.0.1 203.0.113.1
+    hosts /dev/null {
+        203.0.113.27 synthetic.default.svc.cluster.local
+    }
+}
+example.test:10056 2.0.192.in-addr.arpa:10056 {
+    bind 127.0.0.1 203.0.113.1
+    errors
+    forward . 127.0.0.1:10055 {
+        force_tcp
+        max_fails 0
+    }
+}

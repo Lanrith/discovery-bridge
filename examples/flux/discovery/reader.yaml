@@ -1,0 +1,78 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: lab-reader
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: controller
+  labels:
+    app: controller
+  annotations:
+    discovery.lanrith.io/reader: "true"
+spec:
+  serviceAccountName: lab-reader
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    runAsGroup: 65532
+    fsGroup: 65532
+    seccompProfile: {type: RuntimeDefault}
+  containers:
+    - name: controller
+      image: registry.example.test/lab/client@sha256:${CLIENT_DIGEST}
+      securityContext: &restricted
+        readOnlyRootFilesystem: true
+        allowPrivilegeEscalation: false
+        capabilities: {drop: ["ALL"]}
+      resources: &limits
+        requests: {cpu: 25m, memory: 32Mi}
+        limits: {cpu: 250m, memory: 128Mi}
+    - name: admission
+      image: registry.example.test/lab/discovery-bridge@sha256:${DISCOVERY_DIGEST}
+      args: ["--config", "/rule/rule.json", "admit"]
+      securityContext: *restricted
+      resources: *limits
+      env:
+        - name: POD_NAME
+          valueFrom: {fieldRef: {fieldPath: metadata.name}}
+        - name: POD_UID
+          valueFrom: {fieldRef: {fieldPath: metadata.uid}}
+        - name: NODE_NAME
+          valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+      volumeMounts:
+        - {name: rule, mountPath: /rule, readOnly: true}
+        - {name: approval, mountPath: /run/approval}
+        - {name: api, mountPath: /var/run/secrets/kubernetes.io/serviceaccount, readOnly: true}
+    - name: responder
+      image: registry.example.test/lab/discovery-bridge@sha256:${DISCOVERY_DIGEST}
+      args: ["--config", "/run/approval/responder.json", "--state", "/state/reader.db", "responder"]
+      securityContext: *restricted
+      resources: *limits
+      volumeMounts:
+        - {name: approval, mountPath: /run/approval, readOnly: true}
+        - {name: reader, mountPath: /tls, readOnly: true}
+        - {name: state, mountPath: /state}
+  volumes:
+    - name: api
+      projected:
+        sources:
+          - serviceAccountToken: {path: token, expirationSeconds: 600}
+          - configMap:
+              name: kube-root-ca.crt
+              items: [{key: ca.crt, path: ca.crt}]
+          - downwardAPI:
+              items:
+                - path: namespace
+                  fieldRef: {fieldPath: metadata.namespace}
+    - name: rule
+      configMap: {name: admission-rule}
+    - name: approval
+      emptyDir: {medium: Memory, sizeLimit: 1Mi}
+    - name: reader
+      secret: {secretName: lab-controller-reader, defaultMode: 0440}
+    - name: state
+      persistentVolumeClaim: {claimName: enrolled-reader}
